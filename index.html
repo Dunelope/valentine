@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valentine 💖</title>
-
+<title>Valentine 💘</title>
 <style>
     body {
         margin: 0;
@@ -43,6 +42,7 @@
         border-radius: 30px;
         border: none;
         cursor: pointer;
+        transition: transform 0.1s;
     }
 
     #yes {
@@ -57,14 +57,52 @@
         top: 100px;
         background: #eee;
     }
+
+    /* Cœurs animés */
+    .heart {
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        background: red;
+        transform: rotate(45deg);
+        left: 50%;
+        top: 50%;
+        animation: floatUp 2s ease-out forwards;
+    }
+    .heart::before,
+    .heart::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: red;
+        border-radius: 50%;
+    }
+    .heart::before {
+        top: -10px;
+        left: 0;
+    }
+    .heart::after {
+        left: 10px;
+        top: 0;
+    }
+
+    @keyframes floatUp {
+        0% {
+            transform: translate(-50%, -50%) rotate(45deg) scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(calc(-50% + var(--x)), calc(-50% - 200px)) rotate(45deg) scale(1.5);
+            opacity: 0;
+        }
+    }
 </style>
 </head>
 
 <body>
-
 <div class="container">
     <h1>Would you be my Valentine? 💕</h1>
-
     <div class="buttons" id="zone">
         <button id="yes">Yes 💘</button>
         <button id="no">No 😢</button>
@@ -76,6 +114,7 @@
     const yesBtn = document.getElementById("yes");
     const zone = document.getElementById("zone");
 
+    // Fonction pour faire "s'échapper" le NO
     function escapeButton() {
         const maxX = zone.clientWidth - noBtn.offsetWidth;
         const maxY = zone.clientHeight - noBtn.offsetHeight;
@@ -87,21 +126,35 @@
         noBtn.style.top = y + "px";
     }
 
-    // Desktop
     noBtn.addEventListener("mouseenter", escapeButton);
-
-    // Mobile
-    noBtn.addEventListener("touchstart", function(e) {
+    noBtn.addEventListener("touchstart", (e) => {
         e.preventDefault();
         escapeButton();
     });
 
-    // YES → redirection vers une image ou page
+    // Fonction pour créer un cœur animé
+    function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        // position horizontale aléatoire
+        heart.style.setProperty("--x", (Math.random() * 200 - 100) + "px");
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 2000); // supprime après animation
+    }
+
+    // Quand on clique YES → explosion de cœurs
     yesBtn.addEventListener("click", () => {
-        window.location.href = "duck.jpg"; 
-        // OU "photo.jpg"
+        // cache les boutons
+        zone.style.display = "none";
+        // crée 30 cœurs rapidement
+        for (let i = 0; i < 30; i++) {
+            setTimeout(createHeart, i * 100);
+        }
+        // message final après animation
+        const msg = document.createElement("h2");
+        msg.textContent = "I knew you’d say YES 💕";
+        document.querySelector(".container").appendChild(msg);
     });
 </script>
-
 </body>
 </html>
